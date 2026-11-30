@@ -111,6 +111,7 @@ edit it):
   "background": "wallpaper",
   "blur": 0.025,
   "dim": 0.38,
+  "accent": "#cba6f7",
   "animation": "flow",
   "flow": 0.07,
   "flow_speed": 1.0,
@@ -129,6 +130,7 @@ edit it):
 | `background` | `"wallpaper"` (bgmonad's, else `~/.config/wallpaper`), `"screenshot"` (the screen itself), a path to an image, or a colour `"#1e1e2e"` |
 | `blur` | radius as a fraction of the screen height; `0` sharp |
 | `dim` | `0` the picture as it is, `1` black |
+| `accent` | the colour of the focused password field, its button and the caret; `style.css` can use it as `@locklet_accent` |
 | `animation` | `"flow"`: the picture flows slowly, like bgmonad's; `"drift"`: a slow zoom and pan; `"none"`: still |
 | `flow`, `flow_speed` | how far the flow moves the picture (in screen heights) and how fast (1: a swirl takes 10 to 30 s) |
 | `fps` | how often the animation is drawn |

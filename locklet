@@ -29,6 +29,7 @@ import locale
 import math
 import os
 import pwd
+import re
 import shutil
 import signal
 import socket
@@ -49,6 +50,7 @@ DEFAULTS = {
     "background": "wallpaper",
     "blur": 0.025,          # blur radius, as a fraction of the screen height (0 = sharp)
     "dim": 0.38,            # 0 = the picture as it is, 1 = black
+    "accent": "#cba6f7",    # the focused password field, its button and the caret
     # "flow": the picture flows slowly, like bgmonad's; "drift": a slow zoom
     # and pan; "none": still
     "animation": "flow",
@@ -82,6 +84,9 @@ def load_config():
     if cfg["animation"] not in ("flow", "drift", "none"):
         print(f"locklet: unknown animation {cfg['animation']!r}, using \"flow\"", file=sys.stderr)
         cfg["animation"] = "flow"
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(cfg["accent"])):
+        print(f"locklet: accent {cfg['accent']!r} is not a colour like \"#cba6f7\", using that", file=sys.stderr)
+        cfg["accent"] = DEFAULTS["accent"]
     return cfg
 
 
@@ -882,7 +887,7 @@ window.locklet { background-color: #11111b; }
 }
 .locklet .pill:focus-within {
   background-color: rgba(205, 214, 244, 0.17);
-  border-color: rgba(203, 166, 247, 0.55);
+  border-color: alpha(@locklet_accent, 0.55);
 }
 .locklet .pill.error { border-color: rgba(243, 139, 168, 0.75); }
 .locklet .pill.shake { animation: locklet-shake 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
@@ -900,11 +905,11 @@ window.locklet { background-color: #11111b; }
   all: unset;
   font-size: 15px;
   color: #eff1fb;
-  caret-color: #cba6f7;
+  caret-color: @locklet_accent;
 }
 .locklet .pill entry.password > text > placeholder { color: rgba(205, 214, 244, 0.55); }
 .locklet .pill entry.password > image { color: rgba(205, 214, 244, 0.6); margin-left: 6px; }
-.locklet .pill entry.password > text > selection { background-color: rgba(203, 166, 247, 0.4); }
+.locklet .pill entry.password > text > selection { background-color: alpha(@locklet_accent, 0.4); }
 
 .locklet .pill button.go {
   all: unset;
@@ -915,8 +920,8 @@ window.locklet { background-color: #11111b; }
   color: #eff1fb;
   transition: background-color 140ms ease, color 140ms ease;
 }
-.locklet .pill button.go:hover { background-color: #cba6f7; color: #1e1e2e; }
-.locklet .pill button.go.ready { background-color: #cba6f7; color: #1e1e2e; }
+.locklet .pill button.go:hover { background-color: @locklet_accent; color: #1e1e2e; }
+.locklet .pill button.go.ready { background-color: @locklet_accent; color: #1e1e2e; }
 .locklet .pill button.go .icon {
   font-family: "Material Symbols Rounded";
   font-size: 20px;
@@ -978,7 +983,11 @@ window.locklet { background-color: #11111b; }
 .locklet.small .media { margin-top: 18px; }
 """
 
-ACCENT = (0.796, 0.651, 0.969)      # #cba6f7
+
+def rgb(colour):
+    """ "#rrggbb" as three numbers from 0 to 1."""
+    return tuple(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+
 
 
 def ease(t):
@@ -1093,7 +1102,7 @@ class Backdrop(Gtk.Widget):
 
 
 class Avatar(Gtk.DrawingArea):
-    def __init__(self, path, name, size=96):
+    def __init__(self, path, name, accent, size=96):
         super().__init__()
         self.set_content_width(size)
         self.set_content_height(size)
@@ -1106,6 +1115,7 @@ class Avatar(Gtk.DrawingArea):
             except GLib.Error:
                 pass
         self.initial = (name.strip()[:1] or "?").upper()
+        self.accent = accent
         self.set_draw_func(self.draw)
 
     def draw(self, _area, cr, w, h):
@@ -1124,7 +1134,7 @@ class Avatar(Gtk.DrawingArea):
         else:
             import cairo
             g = cairo.LinearGradient(0, 0, w, h)
-            g.add_color_stop_rgb(0, *ACCENT)
+            g.add_color_stop_rgb(0, *rgb(self.accent))
             g.add_color_stop_rgb(1, 0.537, 0.706, 0.980)      # #89b4fa
             cr.set_source(g)
             cr.paint()
@@ -1376,7 +1386,7 @@ class LockView(Gtk.Overlay):
         form.set_halign(Gtk.Align.CENTER)
         form.set_valign(Gtk.Align.END)
         form.set_margin_bottom(int((geo.height if geo else 1080) * 0.12))
-        form.append(Avatar(app.avatar, app.name))
+        form.append(Avatar(app.avatar, app.name, app.cfg["accent"]))
         form.append(Gtk.Label(label=app.name, css_classes=["name"]))
 
         self.pill = Gtk.Box(css_classes=["pill"])
@@ -1499,7 +1509,8 @@ class Locklet(Gtk.Application):
     def do_startup(self):
         Gtk.Application.do_startup(self)
         provider = Gtk.CssProvider()
-        provider.load_from_string(CSS)
+        # the accent as a named colour, for the built-in style and for style.css
+        provider.load_from_string(f"@define-color locklet_accent {self.cfg['accent']};\n" + CSS)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider,
                                                   Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         user_css = os.path.join(CONFIG_DIR, "style.css")
