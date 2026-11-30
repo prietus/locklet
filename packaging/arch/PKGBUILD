@@ -13,7 +13,7 @@ optdepends=('python-pillow: blurred background that flows slowly (else GTK blurs
             'bgmonad: the same wallpaper as the desktop on every output')
 backup=('etc/pam.d/locklet')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('7215b0b7fce8fdc88597977ec7ab917f6c4202ce5fd1a85f05a747318f070829')
 
 package() {
   cd $pkgname-$pkgver
