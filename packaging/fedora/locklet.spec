@@ -1,5 +1,5 @@
 Name:           locklet
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        Lock screen for river and rivermonad (ext-session-lock-v1)
 
@@ -52,6 +52,10 @@ install -Dpm 0644 pam/locklet %{buildroot}%{_sysconfdir}/pam.d/locklet
 
 
 %changelog
+* Mon Nov 30 2026 Carlos Prieto Ortiz <prietus@live.com> - 0.2.1-1
+- "accent": the colour of the focused password field, its button and the
+  caret; style.css can use it as @locklet_accent
+
 * Thu Nov 26 2026 Carlos Prieto Ortiz <prietus@live.com> - 0.2.0-1
 - The wallpaper flows slowly, like bgmonad's ("animation": "flow")
 - What is playing (MPRIS) under the clock, with previous / play-pause / next
