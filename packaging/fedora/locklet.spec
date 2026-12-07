@@ -1,5 +1,5 @@
 Name:           locklet
-Version:        0.2.1
+Version:        0.2.2
 Release:        1%{?dist}
 Summary:        Lock screen for river and rivermonad (ext-session-lock-v1)
 
@@ -52,6 +52,10 @@ install -Dpm 0644 pam/locklet %{buildroot}%{_sysconfdir}/pam.d/locklet
 
 
 %changelog
+* Mon Dec 07 2026 Carlos Prieto Ortiz <prietus@live.com> - 0.2.2-1
+- "locklet idle" starts with GLib 2.84 (Debian 13), whose GLibUnix has no
+  signal_add
+
 * Mon Nov 30 2026 Carlos Prieto Ortiz <prietus@live.com> - 0.2.1-1
 - "accent": the colour of the focused password field, its button and the
   caret; style.css can use it as @locklet_accent

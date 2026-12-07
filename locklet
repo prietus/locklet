@@ -714,7 +714,7 @@ class IdleDaemon:
             gi_require("GLibUnix", "2.0")
             from gi.repository import GLibUnix
             fd_add, signal_add = GLibUnix.fd_add_full, GLibUnix.signal_add
-        except (ValueError, ImportError):
+        except (ValueError, ImportError, AttributeError):   # GLib 2.84 has GLibUnix, without signal_add
             fd_add, signal_add = GLib.unix_fd_add_full, GLib.unix_signal_add
         fd_add(GLib.PRIORITY_DEFAULT, self.wl.sock.fileno(),
                GLib.IOCondition.IN | GLib.IOCondition.HUP | GLib.IOCondition.ERR, on_wayland)
